@@ -1,0 +1,38 @@
+{
+  "name": "p2p-hub",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Student peer discovery and collaboration desktop prototype",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "desktop:dev": "node electron/dev.cjs",
+    "desktop:build": "npm run build && electron-builder --win portable --x64",
+    "desktop:installer": "npm run build && electron-builder --win nsis --x64"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "vite": "^6.0.5",
+    "typescript": "^5.7.2"
+  },
+  "build": {
+    "appId": "in.p2phub.desktop",
+    "productName": "P2P HUB",
+    "directories": { "output": "release" },
+    "files": ["dist/**/*", "electron/main.cjs", "package.json"],
+    "win": { "icon": "assets/p2p-hub.ico", "target": ["portable", "nsis"], "artifactName": "P2P-HUB-${version}-${arch}.${ext}" },
+    "portable": { "artifactName": "P2P-HUB-${version}-portable-${arch}.${ext}" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true }
+  }
+}
