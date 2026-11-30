@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P2P HUB // ARCHITECTURE & VISION</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700&display=swap');
+        
+        :root {
+            --bg-cream: #F4F1EA;
+            --bg-dark: #0B131F;
+            --accent-red: #E62B1E;
+            --grey-blue: #2A323E;
+        }
+
+        body {
+            font-family: 'Space+Grotesk', sans-serif;
+            background-color: var(--bg-cream);
+            color: var(--bg-dark);
+            text-transform: uppercase;
+            overflow-x: hidden;
+        }
+
+        .brutalist-border {
+            border: 3px solid var(--bg-dark);
+        }
+
+        .brutalist-shadow {
+            box-shadow: 6px 6px 0 0 var(--bg-dark);
+        }
+
+        .brutalist-shadow-red {
+            box-shadow: 6px 6px 0 0 var(--accent-red);
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 450px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: var(--bg-cream);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: var(--bg-dark);
+        }
+
+        .active-tab {
+            background-color: var(--accent-red);
+            color: var(--bg-cream);
+            border-color: var(--bg-dark);
+        }
+
+        .nav-link:hover {
+            color: var(--accent-red);
+        }
+        
+        section {
+            padding: 4rem 1rem;
+            border-bottom: 2px solid rgba(11, 19, 31, 0.1);
+        }
+    </style>
+</head>
+<body class="custom-scrollbar">
+
+<!-- Chosen Palette: Glasnost Brutalist (Cream #F4F1EA, Charcoal #0B131F, Red #E62B1E) -->
+<!-- Application Structure Plan: 
+    The SPA is structured as a single-page interactive explainer of the P2P Hub specifications. 
+    1. Hero: High-impact introduction to the P2P Hub concept.
+    2. Vision & Pillars: Interactive card grid explaining the core philosophies (Anonymity, Matching, Culture).
+    3. Technical Architecture: A tabbed interface to explore the stack (Frontend, Backend, AI Integration).
+    4. The Matching Logic: Visual data representation using Chart.js to explain the 'Similarity Algorithm'.
+    5. Roadmap & Growth: An interactive timeline of project milestones.
+    This structure is chosen to prioritize the most critical 'why' (Vision) before diving into the 'how' (Tech) and 'what' (Growth), making technical documentation feel like a narrative journey.
+-->
+<!-- Visualization & Content Choices: 
+    1. Similarity Weights -> Goal: Inform on matching logic -> Radar Chart (Chart.js) -> Shows how different user traits contribute to the match score. 
+    2. Tech Stack Distribution -> Goal: Organize components -> Bar Chart (Chart.js) -> Visualizes the complexity and resource allocation across the stack.
+    3. Feature Pillars -> Goal: Organize content -> Interactive Hover Cards -> Allows users to digest core pillars individually.
+    4. Technical Layers -> Goal: Organize specs -> JS-powered Tabbed View -> Keeps high-density technical info readable and non-overwhelming.
+    5. Roadmap -> Goal: Timeline -> Structured HTML/CSS List -> Provides a linear growth path for the project.
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<nav class="fixed top-0 w-full bg-[#F4F1EA] border-b-4 border-[#0B131F] z-50 px-6 py-4 flex justify-between items-center">
+    <div class="flex items-center font-black text-2xl tracking-tighter">
+        <span class="bg-[#E62B1E] text-white px-2 mr-2">P2P</span> HUB_DOCS
+    </div>
+    <div class="hidden md:flex space-x-8 font-bold text-sm tracking-widest">
+        <a href="#vision" class="nav-link transition-colors">VISION</a>
+        <a href="#logic" class="nav-link transition-colors">MATCHING</a>
+        <a href="#tech" class="nav-link transition-colors">TECH</a>
+        <a href="#roadmap" class="nav-link transition-colors">ROADMAP</a>
+    </div>
+    <button class="md:hidden p-2 bg-[#0B131F] text-white" onclick="toggleMenu()">MENU</button>
+</nav>
+
+<div id="mobile-menu" class="fixed inset-0 bg-[#0B131F] text-[#F4F1EA] z-[60] flex flex-col items-center justify-center space-y-8 font-black text-3xl hidden">
+    <button class="absolute top-6 right-6 text-xl" onclick="toggleMenu()">CLOSE [X]</button>
+    <a href="#vision" onclick="toggleMenu()">VISION</a>
+    <a href="#logic" onclick="toggleMenu()">MATCHING</a>
+    <a href="#tech" onclick="toggleMenu()">TECH</a>
+    <a href="#roadmap" onclick="toggleMenu()">ROADMAP</a>
+</div>
+
+<main class="mt-20">
+    <!-- HERO SECTION -->
+    <section id="hero" class="bg-[#E62B1E] text-white flex flex-col items-center justify-center text-center min-h-[60vh] relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 pointer-events-none flex items-center justify-center">
+            <h1 class="text-[15rem] font-black leading-none tracking-tighter">BUILD.</h1>
+        </div>
+        <div class="relative z-10 px-4">
+            <h1 class="text-6xl md:text-8xl font-black tracking-tighter leading-none mb-4">P2P HUB: THE<br>BUILDER NETWORK</h1>
+            <p class="max-w-2xl mx-auto font-bold text-lg md:text-xl border-t-4 border-white pt-4">
+                ANONYMOUS. ALGORITHMIC. BUILD-FIRST.<br>AN ARCHITECTURAL OVERVIEW OF THE NEXT GENERATION OF STUDENT COLLABORATION.
+            </p>
+        </div>
+    </section>
+
+    <!-- VISION SECTION -->
+    <section id="vision" class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center mb-16">
+            <div>
+                <h2 class="text-4xl md:text-5xl font-black tracking-tighter mb-6 border-b-8 border-[#E62B1E] inline-block">VISION_CORE</h2>
+                <p class="text-lg font-bold leading-relaxed mb-6">
+                    P2P Hub is a university-centric ecosystem designed to solve the "Connection Gap." Many students have ideas but no peers; others have skills but no direction. We build the bridge using anonymity as a tool for meritocracy.
+                </p>
+                <div class="p-6 bg-[#0B131F] text-[#F4F1EA] brutalist-shadow">
+                    <h3 class="text-xl font-black mb-2">PROJECT MANDATE</h3>
+                    <p class="text-sm font-bold opacity-80 uppercase">Enable anonymous, skill-first networking to foster high-impact projects within academic environments without social friction.</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 gap-4">
+                <div class="p-6 border-4 border-[#0B131F] bg-white hover:bg-[#E62B1E] hover:text-white transition-all group brutalist-shadow">
+                    <span class="text-4xl font-black mb-2 block">01.</span>
+                    <h4 class="text-xl font-black mb-1">RADICAL ANONYMITY</h4>
+                    <p class="text-sm font-bold opacity-70 group-hover:opacity-100">Focus on the output, not the name. IDs are generated, personalities are curated.</p>
+                </div>
+                <div class="p-6 border-4 border-[#0B131F] bg-white hover:bg-[#0B131F] hover:text-white transition-all group brutalist-shadow">
+                    <span class="text-4xl font-black mb-2 block">02.</span>
+                    <h4 class="text-xl font-black mb-1">AI-DRIVEN MATCHING</h4>
+                    <p class="text-sm font-bold opacity-70 group-hover:opacity-100">LLM-powered analysis of user 'Briefs' and 'Calibration Surveys' to find perfect peers.</p>
+                </div>
+                <div class="p-6 border-4 border-[#0B131F] bg-white hover:bg-[#E62B1E] hover:text-white transition-all group brutalist-shadow">
+                    <span class="text-4xl font-black mb-2 block">03.</span>
+                    <h4 class="text-xl font-black mb-1">BUILD CULTURE</h4>
+                    <p class="text-sm font-bold opacity-70 group-hover:opacity-100">Integrated workspaces for projects, hosted by the creators themselves.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MATCHING LOGIC SECTION -->
+    <section id="logic" class="bg-[#0B131F] text-[#F4F1EA]">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl md:text-5xl font-black tracking-tighter mb-4 text-[#E62B1E]">THE_CALIBRATION_ENGINE</h2>
+                <p class="max-w-3xl mx-auto font-bold opacity-80">The heart of P2P Hub is the Matching Logic. We use a multi-weighted radar to determine compatibility between builders based on technical overlap and cultural alignment.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                <div class="chart-container brutalist-border bg-[#F4F1EA] p-4 brutalist-shadow-red">
+                    <canvas id="matchingChart"></canvas>
+                </div>
+                <div class="space-y-6">
+                    <div class="p-6 border-2 border-[#F4F1EA]/20 bg-[#2A323E]">
+                        <h3 class="text-xl font-black mb-3 flex items-center">
+                            <span class="w-4 h-4 bg-[#E62B1E] mr-2"></span> DATA INPUTS
+                        </h3>
+                        <ul class="space-y-3 font-bold text-sm">
+                            <li class="flex justify-between border-b border-[#F4F1EA]/10 pb-1"><span>ID_BRIEF (SENTIMENT ANALYSIS)</span> <span class="text-[#E62B1E]">35%</span></li>
+                            <li class="flex justify-between border-b border-[#F4F1EA]/10 pb-1"><span>DOMAIN_EXPERTISE (TECH STACK)</span> <span class="text-[#E62B1E]">25%</span></li>
+                            <li class="flex justify-between border-b border-[#F4F1EA]/10 pb-1"><span>WORK_STYLE (LONE WOLF VS TEAM)</span> <span class="text-[#E62B1E]">20%</span></li>
+                            <li class="flex justify-between border-b border-[#F4F1EA]/10 pb-1"><span>VISION_ALIGNMENT (DREAM TEAM)</span> <span class="text-[#E62B1E]">20%</span></li>
+                        </ul>
+                    </div>
+                    <div class="p-6 border-2 border-[#F4F1EA]/20">
+                        <h3 class="text-xl font-black mb-2">ALGORITHMIC FLOW</h3>
+                        <p class="text-xs font-bold text-[#A0A8B5] leading-relaxed">
+                            1. USER COMPLETES SURVEY -> 2. GEMINI AI SUMMARIZES PSYCHOMETRIC TRAITS -> 3. VECTOR EMBEDDING GENERATED -> 4. COSINE SIMILARITY SEARCH ACROSS ACTIVE HUB -> 5. RADAR SCORE DISPLAYED TO USER.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TECHNICAL ARCHITECTURE SECTION -->
+    <section id="tech" class="max-w-7xl mx-auto">
+        <h2 class="text-4xl md:text-5xl font-black tracking-tighter mb-8 text-center">SYSTEM_STACK</h2>
+        
+        <div class="flex flex-wrap justify-center gap-4 mb-10">
+            <button onclick="switchTab('frontend')" id="tab-frontend" class="tab-btn px-8 py-3 font-black brutalist-border brutalist-shadow active-tab transition-all">FRONTEND</button>
+            <button onclick="switchTab('backend')" id="tab-backend" class="tab-btn px-8 py-3 font-black brutalist-border brutalist-shadow bg-white transition-all">BACKEND / DATA</button>
+            <button onclick="switchTab('ai')" id="tab-ai" class="tab-btn px-8 py-3 font-black brutalist-border brutalist-shadow bg-white transition-all">AI_INTEGRATION</button>
+        </div>
+
+        <div id="tech-content" class="min-h-[400px]">
+            <!-- Content dynamic via JS -->
+        </div>
+
+        <div class="mt-16 text-center">
+            <h3 class="text-2xl font-black mb-6">RESOURCE_DISTRIBUTION</h3>
+            <div class="chart-container">
+                <canvas id="stackChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROADMAP SECTION -->
+    <section id="roadmap" class="bg-[#F4F1EA] border-t-8 border-[#0B131F]">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-4xl md:text-5xl font-black tracking-tighter mb-12 text-center">ROADMAP_2026</h2>
+            
+            <div class="relative border-l-8 border-[#0B131F] ml-4 md:ml-0 pl-8 space-y-12">
+                <div class="relative">
+                    <div class="absolute -left-[44px] top-0 w-8 h-8 bg-[#E62B1E] border-4 border-[#0B131F]"></div>
+                    <h3 class="text-2xl font-black leading-none mb-2">PHASE_01: GENESIS</h3>
+                    <p class="font-bold text-sm opacity-70 mb-4">Q1 2026</p>
+                    <div class="bg-white p-6 brutalist-border brutalist-shadow">
+                        <ul class="list-none space-y-2 font-bold text-sm">
+                            <li class="flex items-center">■ CORE IDENTITY ARCHITECTURE</li>
+                            <li class="flex items-center">■ CALIBRATION ENGINE V1 (AI INTEGRATION)</li>
+                            <li class="flex items-center">■ INITIAL BRUTALIST UI FRAMEWORK</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -left-[44px] top-0 w-8 h-8 bg-white border-4 border-[#0B131F]"></div>
+                    <h3 class="text-2xl font-black leading-none mb-2">PHASE_02: EXPANSION</h3>
+                    <p class="font-bold text-sm opacity-70 mb-4">Q2 2026</p>
+                    <div class="bg-white p-6 brutalist-border brutalist-shadow">
+                        <ul class="list-none space-y-2 font-bold text-sm">
+                            <li class="flex items-center">■ DOMAIN DIRECTORY (CLUBS) LAUNCH</li>
+                            <li class="flex items-center">■ P2P MESSAGING / BUILD SPACE BETA</li>
+                            <li class="flex items-center">■ COMMUNITY IDEA BROADCAST (BLOGS)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -left-[44px] top-0 w-8 h-8 bg-white border-4 border-[#0B131F]"></div>
+                    <h3 class="text-2xl font-black leading-none mb-2">PHASE_03: SCALE</h3>
+                    <p class="font-bold text-sm opacity-70 mb-4">Q3-Q4 2026</p>
+                    <div class="bg-white p-6 brutalist-border brutalist-shadow">
+                        <ul class="list-none space-y-2 font-bold text-sm">
+                            <li class="flex items-center">■ MULTI-CAMPUS HUB FEDERATION</li>
+                            <li class="flex items-center">■ CROSS-PROJECT RESOURCE SHARING</li>
+                            <li class="flex items-center">■ MOBILE PWA DEPLOYMENT</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="bg-[#0B131F] text-[#F4F1EA] py-12 px-6">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center">
+        <div class="mb-8 md:mb-0 text-center md:text-left">
+            <div class="font-black text-3xl tracking-tighter mb-2">P2P HUB.</div>
+            <p class="text-xs font-bold opacity-60 tracking-widest">BUILT FOR THE ANONYMOUS CREATOR.<br>© 2026 X-LAB MATERIALS.</p>
+        </div>
+        <div class="flex space-x-6 font-black text-sm tracking-widest">
+            <a href="#" class="hover:text-[#E62B1E]">GITHUB</a>
+            <a href="#" class="hover:text-[#E62B1E]">DOCUMENTATION</a>
+            <a href="#" class="hover:text-[#E62B1E]">CONTACT</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // --- UI LOGIC ---
+    function toggleMenu() {
+        document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    const techData = {
+        frontend: {
+            title: "FRONTEND_CORE",
+            desc: "Designed for high-speed interaction and visual impact. Utilizing the latest React ecosystem and Tailwind CSS for rapid prototyping and responsive layouts.",
+            items: [
+                { key: "FRAMEWORK", val: "REACT 19 / NEXT.JS 15" },
+                { key: "STYLING", val: "TAILWIND CSS (BRUTALIST CONFIG)" },
+                { key: "STATE", val: "ZUSTAND FOR GLOBAL APP STATE" },
+                { key: "VISUALS", val: "CHART.JS / CANVAS FOR DATA" }
+            ],
+            color: "bg-[#E62B1E]"
+        },
+        backend: {
+            title: "DATA_LAYER",
+            desc: "Distributed serverless architecture focused on security and anonymity. Ensuring user privacy while maintaining complex relationship mappings.",
+            items: [
+                { key: "SERVERLESS", val: "VRECEL / SUPABASE EDGE FUNCTIONS" },
+                { key: "DATABASE", val: "POSTGRESQL WITH RLS (ROW LEVEL SECURITY)" },
+                { key: "REAL-TIME", val: "WEB SOCKETS FOR HUB CHATS" },
+                { key: "SECURITY", val: "JWT ANONYMOUS AUTHENTICATION" }
+            ],
+            color: "bg-[#0B131F]"
+        },
+        ai: {
+            title: "AI_ORCHESTRATOR",
+            desc: "Leveraging Google's Gemini models to process qualitative student data into quantitative match scores and project summaries.",
+            items: [
+                { key: "MODEL", val: "GEMINI 2.0 FLASH / PRO" },
+                { key: "PIPELINE", val: "SENTIMENT & ENTITY EXTRACTION" },
+                { key: "MATCHING", val: "VECTOR EMBEDDING & COSINE SIMILARITY" },
+                { key: "CONTENT", val: "DYNAMIC ICEBREAKER GENERATION" }
+            ],
+            color: "bg-[#2A323E]"
+        }
+    };
+
+    function switchTab(tab) {
+        // Update Buttons
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active-tab');
+            btn.classList.add('bg-white');
+        });
+        document.getElementById('tab-' + tab).classList.add('active-tab');
+        document.getElementById('tab-' + tab).classList.remove('bg-white');
+
+        // Update Content
+        const data = techData[tab];
+        const container = document.getElementById('tech-content');
+        container.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 animate-in fade-in duration-500">
+                <div class="p-8 border-4 border-[#0B131F] brutalist-shadow ${data.color} text-white">
+                    <h3 class="text-3xl font-black mb-4 tracking-tighter">${data.title}</h3>
+                    <p class="font-bold text-sm leading-relaxed">${data.desc}</p>
+                </div>
+                <div class="space-y-4">
+                    ${data.items.map(item => `
+                        <div class="flex justify-between items-center p-4 border-2 border-[#0B131F] bg-white brutalist-shadow">
+                            <span class="font-black text-xs tracking-widest">${item.key}</span>
+                            <span class="font-bold text-sm text-[#E62B1E]">${item.val}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    // --- CHARTS LOGIC ---
+    function initCharts() {
+        const ctxMatch = document.getElementById('matchingChart').getContext('2d');
+        const ctxStack = document.getElementById('stackChart').getContext('2d');
+
+        new Chart(ctxMatch, {
+            type: 'radar',
+            data: {
+                labels: ['LOGIC', 'CREATIVITY', 'EXECUTION', 'COMMUNICATION', 'VIBE', 'SKILL_MATCH'],
+                datasets: [{
+                    label: 'TYPICAL BUILDER PROFILE',
+                    data: [85, 70, 90, 60, 75, 80],
+                    backgroundColor: 'rgba(230, 43, 30, 0.2)',
+                    borderColor: '#E62B1E',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#0B131F'
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: '#0B131F' },
+                        grid: { color: 'rgba(11, 19, 31, 0.1)' },
+                        pointLabels: { font: { size: 10, weight: 'bold' }, color: '#0B131F' },
+                        ticks: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { labels: { font: { weight: 'bold', family: 'Space Grotesk' } } }
+                }
+            }
+        });
+
+        new Chart(ctxStack, {
+            type: 'bar',
+            data: {
+                labels: ['UI/UX DESIGN', 'CORE LOGIC', 'AI ENGINE', 'DB ARCHITECTURE', 'SECURITY', 'HUB NETWORKING'],
+                datasets: [{
+                    label: 'ALLOCATION %',
+                    data: [20, 25, 15, 15, 15, 10],
+                    backgroundColor: ['#E62B1E', '#0B131F', '#2A323E', '#0B131F', '#E62B1E', '#2A323E'],
+                    borderWidth: 2,
+                    borderColor: '#0B131F'
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                scales: {
+                    y: { 
+                        beginAtZero: true,
+                        grid: { color: 'rgba(11, 19, 31, 0.1)' },
+                        ticks: { font: { weight: 'bold' } }
+                    },
+                    x: {
+                        ticks: { font: { weight: 'bold', size: 9 } }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+        switchTab('frontend');
+        initCharts();
+    });
+</script>
+
+</body>
+</html>
